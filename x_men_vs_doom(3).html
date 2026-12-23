@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>X-Men vs Doom</title>
+<style>
+:root{--purple:#8b35df;--purple2:#5720a3;--gold:#ffd65a;--ink:#101323}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 10%,#27305c,#090b18 72%);color:#fff;font-family:system-ui,Arial;min-height:100vh;display:flex;justify-content:center}
+#app{width:min(100%,760px);min-height:100vh;padding:14px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(25px,6vw,42px);line-height:.95;margin:5px 0;color:#fff;text-shadow:0 3px 0 #55218a,0 0 18px #a45cff;letter-spacing:1px}
+.money{background:#171b32;border:1px solid #e4b94c;border-radius:14px;padding:9px 12px;font-weight:900;color:var(--gold);white-space:nowrap}
+.panel{background:linear-gradient(145deg,#202747eF,#11152beF);border:1px solid #6471a0;border-radius:18px;padding:14px;box-shadow:0 8px 25px #0007}
+#menu{display:grid;gap:12px;margin:auto 0}
+.hero{min-height:190px;display:flex;align-items:center;justify-content:space-around;gap:10px;background:linear-gradient(120deg,#171c36,#39215b);overflow:hidden}
+.hero .figure{font-size:clamp(70px,18vw,130px);filter:drop-shadow(0 8px 5px #0009)}
+.hero p{max-width:230px;color:#d8dcff}
+button{border:0;border-radius:14px;padding:14px 18px;font-size:17px;font-weight:900;color:white;background:linear-gradient(#a94cff,#7024c4);box-shadow:0 5px 0 #411078;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #411078}
+button.secondary{background:linear-gradient(#34416e,#202a4c);box-shadow:0 5px 0 #10172d}
+button:disabled{opacity:.5;filter:grayscale(1)}
+.menuButtons{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menuButtons button:first-child{grid-column:1/-1;font-size:22px;padding:17px}
+#gameWrap{display:none;gap:10px;flex:1}
+#game{width:100%;height:auto;aspect-ratio:16/10;background:#13172a;border:2px solid #6f5da8;border-radius:16px;display:block;touch-action:manipulation}
+.hud{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}
+.bar{height:10px;background:#34384d;border-radius:20px;overflow:hidden;margin-top:4px}.fill{height:100%;background:linear-gradient(90deg,#36e18c,#b5ff73);width:100%}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.controls button{padding:13px 4px;font-size:15px}
+.small{font-size:12px;color:#bfc8ee}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#characters{display:none;gap:12px}
+.charCard{display:flex;align-items:center;gap:12px;background:#171d38;border:1px solid #4e5b89;padding:12px;border-radius:14px}
+.avatar{width:68px;height:68px;border-radius:12px;background:linear-gradient(135deg,#28375c,#7135a5);display:grid;place-items:center;font-size:42px;flex-shrink:0}
+.charCard p{margin:3px 0;color:#c7cbed;font-size:13px}
+#message{min-height:20px;text-align:center;color:#ffe28a;font-weight:800}
+footer{text-align:center;color:#8892bd;font-size:11px;padding:5px}
+@media(min-width:600px){#menu{max-width:650px;width:100%;align-self:center}.controls button{font-size:17px}}
+</style>
+</head>
+<body><main id="app">
+<header><div><div class="small">JUEGO DE ACCIÓN</div><h1>X-MEN <span style="color:#b96aff">VS</span> DOOM</h1></div><div class="money">✦ <span id="money">0</span> X-MONEY</div></header>
+<section id="menu">
+ <div class="panel hero"><div class="figure">🃏</div><div><h2>¡La batalla comienza!</h2><p>Gambito contra el ejército de Doombots. Lanza cartas cargadas y sobrevive a cada ronda.</p></div><div class="figure">🟢</div></div>
+ <div class="menuButtons"><button onclick="startGame()">JUGAR</button><button onclick="showFight()">PELEAR</button><button class="secondary" onclick="showCharacters()">PERSONAJES</button></div>
+ <div class="panel small">Gana rondas para conseguir <b style="color:#ffd65a">100 X-MONEY</b>. Desbloquea a Cyclops por 1000 X-MONEY.</div>
+</section>
+<section id="characters" class="panel">
+ <div class="row"><h2>PERSONAJES</h2><button class="secondary" onclick="backMenu()">VOLVER</button></div>
+ <div class="charCard"><div class="avatar">🃏</div><div style="flex:1"><b>Gambito</b><p>Disponible · Lanza cartas explosivas a los Doombots.</p><span class="small">PERSONAJE INICIAL</span></div><button id="selectGambit" onclick="selectCharacter('gambit')">USANDO</button></div>
+ <div class="charCard"><div class="avatar">〽️</div><div style="flex:1"><b>Cyclops</b><p>Rayo óptico rojo · Derrota a un Doombot en 2 impactos.</p><b style="color:#ffd65a">1000 X-MONEY</b></div><button id="buyCyclops" onclick="buyCyclops()">COMPRAR</button><button id="selectCyclops" class="secondary" onclick="selectCharacter('cyclops')" disabled>ELEGIR</button></div>
+ <div class="charCard"><div class="avatar">⚔️</div><div style="flex:1"><b>Wolverine</b><p>Lanza sus garras · Tiene 25% más vida y derrota a un Doombot en 2 impactos.</p><b style="color:#ffd65a">1400 X-MONEY</b></div><button id="buyWolverine" onclick="buyWolverine()">COMPRAR</button><button id="selectWolverine" class="secondary" onclick="selectCharacter('wolverine')" disabled>ELEGIR</button></div>
+ <div class="charCard"><div class="avatar">🐾</div><div style="flex:1"><b>Bestia</b><p>Golpes poderosos y salto salvaje. Tiene 10% más vida y derrota a un Doombot en 2 impactos.</p><b style="color:#ffd65a">1600 X-MONEY</b></div><button id="buyBeast" onclick="buyBeast()">COMPRAR</button><button id="selectBeast" class="secondary" onclick="selectCharacter('beast')" disabled>ELEGIR</button></div>
+ <div class="charCard"><div class="avatar">🧲</div><div style="flex:1"><b>Magneto</b><p>Controla el metal y lanza una esfera magnética que atraviesa el campo de batalla. Tiene 20% más vida.</p><b style="color:#ffd65a">1800 X-MONEY</b></div><button id="buyMagneto" onclick="buyMagneto()">COMPRAR</button><button id="selectMagneto" class="secondary" onclick="selectCharacter('magneto')" disabled>ELEGIR</button></div>
+ <p class="small">Gambito necesita 3 impactos para derrotar a un Doombot. Los personajes comprados se pueden elegir aquí.</p>
+</section>
+<section id="gameWrap">
+ <div class="hud"><div style="flex:1">VIDA <div class="bar"><div class="fill" id="health"></div></div></div><div>RONDA <span id="round">1</span></div><div>DOOMBOTS <span id="left">5</span></div></div>
+ <canvas id="game" width="800" height="500"></canvas>
+ <div class="controls"><button class="secondary" id="leftBtn">◀ MOVER</button><button onclick="attack()">ATACAR</button><button class="secondary" id="specialBtn" onclick="beastSpecial()">🐾 SALTO</button><button class="secondary" id="rightBtn">MOVER ▶</button></div>
+ <div class="row"><button class="secondary" onclick="backMenu()">MENÚ</button><span class="small">Toca ATACAR o la pantalla para lanzar.</span><button onclick="restartFromRoundOne()">REINICIAR NIVEL 1</button></div>
+ <button id="nextLevelBtn" onclick="nextLevel()" style="display:none;background:linear-gradient(#36c978,#16864a);box-shadow:0 5px 0 #07572d">SIGUIENTE NIVEL ▶</button>
+ <div id="message"></div>
+</section>
+<footer>Fan game no oficial · X-Men vs Doom</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let money=0,round=1,health=100,maxHealth=100,selected='gambit',owned={gambit:true,cyclops:false,wolverine:false,beast:false,magneto:false};
+let enemies=[],shots=[],enemyShots=[],playerX=400,keys={},running=false,raf=0,won=false,spawned=0,attackCooldown=0;
+const canvas=$('game'),ctx=canvas.getContext('2d');
+function updateMoney(){
+ $('money').textContent=money;
+ $('buyCyclops').textContent=owned.cyclops?'COMPRADO':'COMPRAR'; $('buyCyclops').disabled=owned.cyclops||money<1000;
+ $('selectCyclops').disabled=!owned.cyclops; $('selectCyclops').textContent=selected==='cyclops'?'USANDO':'ELEGIR';
+ $('buyWolverine').textContent=owned.wolverine?'COMPRADO':'COMPRAR'; $('buyWolverine').disabled=owned.wolverine||money<1400;
+ $('selectWolverine').disabled=!owned.wolverine; $('selectWolverine').textContent=selected==='wolverine'?'USANDO':'ELEGIR';
+ $('buyBeast').textContent=owned.beast?'COMPRADO':'COMPRAR';$('buyBeast').disabled=owned.beast||money<1600;
+ $('selectBeast').disabled=!owned.beast;$('selectBeast').textContent=selected==='beast'?'USANDO':'ELEGIR';
+ $('specialBtn').style.display=selected==='beast'?'inline-block':'none';
+ $('selectGambit').textContent=selected==='gambit'?'USANDO':'ELEGIR';
+ $('buyMagneto').textContent=owned.magneto?'COMPRADO':'COMPRAR';$('buyMagneto').disabled=owned.magneto||money<1800;
+ $('selectMagneto').disabled=!owned.magneto;$('selectMagneto').textContent=selected==='magneto'?'USANDO':'ELEGIR';
+}
+function hideAll(){ $('menu').style.display='none';$('characters').style.display='none';$('gameWrap').style.display='none';}
+function backMenu(){running=false;cancelAnimationFrame(raf);hideAll();$('menu').style.display='grid';updateMoney();}
+function showCharacters(){hideAll();$('characters').style.display='grid';updateMoney();}
+function showFight(){startGame();}
+function buyCyclops(){if(money>=1000&&!owned.cyclops){money-=1000;owned.cyclops=true;selected='cyclops';updateMoney();$('message').textContent='¡Cyclops desbloqueado y seleccionado!';}}
+function buyWolverine(){if(money>=1400&&!owned.wolverine){money-=1400;owned.wolverine=true;selected='wolverine';updateMoney();$('message').textContent='¡Wolverine desbloqueado y seleccionado!';}}
+function buyBeast(){if(money>=1600&&!owned.beast){money-=1600;owned.beast=true;selected='beast';updateMoney();$('message').textContent='¡Bestia desbloqueado y seleccionado!';}}
+function buyMagneto(){if(money>=1800&&!owned.magneto){money-=1800;owned.magneto=true;selected='magneto';updateMoney();$('message').textContent='¡Magneto desbloqueado y seleccionado!';}}
+function selectCharacter(who){if(owned[who]){selected=who;updateMoney();$('message').textContent='¡'+({cyclops:'Cyclops',wolverine:'Wolverine',beast:'Bestia',magneto:'Magneto',gambit:'Gambito'}[who])+' seleccionado!';}}
+function restartFromRoundOne(){round=1;startGame();}
+function nextLevel(){if(running||!won)return;round++;startGame();}
+function startGame(){
+ hideAll();$('gameWrap').style.display='grid';$('nextLevelBtn').style.display='none';running=true;maxHealth=selected==='wolverine'?125:selected==='beast'?110:selected==='magneto'?120:100;health=maxHealth;
+ playerX=400;spawned=0;shots=[];enemyShots=[];enemies=[];attackCooldown=0;won=false;
+ $('message').textContent=round===15?'¡DOCTOR DOOM Y LAS TRES BRUJAS HAN LLEGADO!':round===10?'¡DOCTOR DOOM HA LLEGADO!':'¡Derrota a los Doombots!';
+ $('round').textContent=round;$('health').style.width='100%';
+ if(round===10||round===15){
+  enemies.push({boss:true,x:400,y:155,hp:round===15?24:28,maxHp:round===15?24:28,speed:round===15?0.95:1.05,phase:0,fire:round===15?55:35});
+  if(round===15){[-210,-70,70].forEach((offset,i)=>enemies.push({boss:true,witch:true,x:400+offset,y:190,hp:14,maxHp:14,speed:.8,phase:i*2,fire:48+i*12,color:['#63358e','#315c8b','#8c3d66'][i]}));}
+ }else{for(let i=0;i<5+Math.min(round,4);i++)enemies.push(makeEnemy(i));}
+ $('left').textContent=enemies.length;cancelAnimationFrame(raf);loop();
+}
+function makeEnemy(i){return {x:100+(i%4)*190+(Math.random()*40),y:75+Math.floor(i/4)*55,hp:selected==='gambit'?3:2,speed:.65+Math.random()*.35,phase:Math.random()*6,fire:50+Math.random()*70};}
+function attack(){
+ if(!running)return;
+ if(selected==='cyclops'){shots.push({x:playerX,y:335,vx:0,vy:-15,life:34,type:'cyclops'});}
+ else if(selected==='wolverine'){shots.push({x:playerX,y:365,vx:0,vy:-10,life:48,type:'wolverine'});}
+ else if(selected==='beast'){shots.push({x:playerX,y:365,vx:0,vy:-9,life:48,type:'beast'});}
+ else if(selected==='magneto'){shots.push({x:playerX,y:365,vx:0,vy:-11,life:52,type:'magneto'});}
+ else{shots.push({x:playerX,y:370,vx:0,vy:-8.5,life:65,type:'gambit'});}
+}
+let specialCooldown=0;
+function beastSpecial(){
+ if(!running||selected!=='beast'||specialCooldown>0)return;
+ specialCooldown=260;
+ // Salto salvaje: onda de impacto que daña a todos los enemigos cercanos.
+ shots.push({x:playerX,y:280,vx:0,vy:-2,life:20,type:'beastSpecial',radius:155});
+ $('message').textContent='¡SALTO SALVAJE!';
+}
+function move(d){playerX=Math.max(55,Math.min(745,playerX+d));}
+$('leftBtn').addEventListener('pointerdown',()=>{keys.left=true});$('leftBtn').addEventListener('pointerup',()=>keys.left=false);$('leftBtn').addEventListener('pointerleave',()=>keys.left=false);
+$('rightBtn').addEventListener('pointerdown',()=>{keys.right=true});$('rightBtn').addEventListener('pointerup',()=>keys.right=false);$('rightBtn').addEventListener('pointerleave',()=>keys.right=false);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key===' '||e.key==='Enter')attack();});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;});
+canvas.addEventListener('pointerdown',e=>{if(running)attack();});
+function drawBackground(){
+ // Arena de combate: cielo tormentoso, ruinas y reflectores verdes
+ let sky=ctx.createLinearGradient(0,0,0,500);
+ sky.addColorStop(0,'#080d20');sky.addColorStop(.55,'#20223b');sky.addColorStop(1,'#4a263c');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,800,500);
+ // Resplandor de energía y nubes
+ let glow=ctx.createRadialGradient(400,190,15,400,190,390);
+ glow.addColorStop(0,'#4d8b45aa');glow.addColorStop(1,'#10152800');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,800,420);
+ for(let i=0;i<6;i++){
+  let x=55+i*145;
+  ctx.fillStyle='#101827';ctx.beginPath();ctx.moveTo(x-38,330);ctx.lineTo(x-20,110-(i%2)*35);ctx.lineTo(x,145);ctx.lineTo(x+24,75+(i%3)*22);ctx.lineTo(x+48,330);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#293a3b';ctx.fillRect(x-30,185,60,145);
+  ctx.fillStyle='#9bff55';ctx.globalAlpha=.55;ctx.fillRect(x-5,220,10,28);ctx.globalAlpha=1;
+ }
+ // Rayos verdes en el cielo
+ ctx.strokeStyle='#9aff55';ctx.lineWidth=3;ctx.globalAlpha=.55;
+ [[90,0,170,130,120,230],[680,0,620,110,700,220],[350,0,390,95,345,165]].forEach(a=>{
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();
+ });
+ ctx.globalAlpha=1;
+ // Piso de arena metálica, con perspectiva, placas y grietas
+ let floor=ctx.createLinearGradient(0,325,0,500);
+ floor.addColorStop(0,'#343747');floor.addColorStop(1,'#111522');
+ ctx.fillStyle=floor;ctx.fillRect(0,325,800,175);
+ ctx.fillStyle='#667080';ctx.fillRect(0,325,800,5);
+ ctx.strokeStyle='#586174';ctx.lineWidth=2;
+ for(let y=350;y<510;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();}
+ for(let x=-250;x<1100;x+=100){ctx.beginPath();ctx.moveTo(400,325);ctx.lineTo(x,500);ctx.stroke();}
+ ctx.strokeStyle='#a2a9a0';ctx.lineWidth=2;
+ [[80,390,120,407,105,438],[590,365,565,392,600,420],[330,430,355,448,340,475],[710,455,680,472,700,495]].forEach(a=>{
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.lineTo(a[4],a[5]);ctx.stroke();
+ });
+ // Luces de combate en el suelo
+ ctx.fillStyle='#8aff4a';ctx.globalAlpha=.12;ctx.beginPath();ctx.ellipse(400,365,320,35,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+}
+function drawDoomBoss(e){ctx.save();ctx.translate(e.x,e.y+Math.sin(e.phase)*5);ctx.scale(1.9,1.9);ctx.fillStyle='#174b2b';ctx.beginPath();ctx.moveTo(-48,-20);ctx.lineTo(-40,-70);ctx.lineTo(-22,-92);ctx.lineTo(22,-92);ctx.lineTo(40,-70);ctx.lineTo(48,-20);ctx.lineTo(42,65);ctx.lineTo(-42,65);ctx.closePath();ctx.fill();ctx.fillStyle='#b7c0bd';ctx.fillRect(-23,-70,46,55);ctx.fillStyle='#35434a';ctx.fillRect(-17,-61,34,38);ctx.fillStyle='#d8e2dc';ctx.fillRect(-12,-48,8,5);ctx.fillRect(4,-48,8,5);ctx.fillStyle='#123b22';ctx.beginPath();ctx.moveTo(-54,-75);ctx.lineTo(0,-125);ctx.lineTo(54,-75);ctx.closePath();ctx.fill();ctx.fillStyle='#d7b54b';ctx.fillRect(-45,55,90,12);ctx.restore();ctx.fillStyle='#2c303c';ctx.fillRect(e.x-95,e.y-145,190,12);ctx.fillStyle='#8be34a';ctx.fillRect(e.x-93,e.y-143,186*(e.hp/e.maxHp),8);ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('DOCTOR DOOM',e.x,e.y-155);ctx.textAlign='start';}
+function drawWitch(e){
+ ctx.save();ctx.translate(e.x,e.y+Math.sin(e.phase)*5);
+ ctx.fillStyle=e.color||'#572c86';ctx.beginPath();ctx.moveTo(-48,42);ctx.lineTo(-38,-38);ctx.lineTo(-24,-65);ctx.lineTo(0,-105);ctx.lineTo(24,-65);ctx.lineTo(38,-38);ctx.lineTo(48,42);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#b9c0c3';ctx.beginPath();ctx.arc(0,-43,24,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#20202c';ctx.beginPath();ctx.moveTo(-26,-50);ctx.lineTo(-19,-84);ctx.lineTo(0,-103);ctx.lineTo(22,-80);ctx.lineTo(27,-48);ctx.lineTo(12,-57);ctx.lineTo(-12,-57);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#9dff63';ctx.fillRect(-13,-47,8,5);ctx.fillRect(5,-47,8,5);
+ ctx.fillStyle='#d8b5ff';ctx.beginPath();ctx.arc(0,8,12,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+ ctx.fillStyle='#292536';ctx.fillRect(e.x-35,e.y-125,70,7);ctx.fillStyle='#c47cff';ctx.fillRect(e.x-33,e.y-123,66*(e.hp/e.maxHp),3);
+}
+function drawDoomBot(e){
+ ctx.save();ctx.translate(e.x,e.y+Math.sin(e.phase)*3);
+ // Doombot en estilo 2D: cabeza, hombros y torso superior
+ ctx.fillStyle='#173523';ctx.beginPath();ctx.moveTo(-37,-12);ctx.lineTo(-30,-48);ctx.lineTo(-15,-64);ctx.lineTo(15,-64);ctx.lineTo(30,-48);ctx.lineTo(37,-12);ctx.lineTo(30,43);ctx.lineTo(-30,43);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#66736e';ctx.fillRect(-19,-47,38,48);ctx.fillStyle='#aeb8b2';ctx.fillRect(-14,-40,28,35);ctx.fillStyle='#34434a';ctx.fillRect(-10,-34,20,26);
+ ctx.fillStyle='#e2d7aa';ctx.fillRect(-9,-25,6,4);ctx.fillRect(3,-25,6,4);ctx.fillStyle='#283a30';ctx.fillRect(-33,2,66,12);
+ ctx.fillStyle='#77847e';ctx.fillRect(-45,-8,14,45);ctx.fillRect(31,-8,14,45);ctx.fillStyle='#a9b2ac';ctx.fillRect(-43,28,12,12);ctx.fillRect(31,28,12,12);
+ ctx.fillStyle='#6c9b45';ctx.fillRect(-27,39,54,8);
+ ctx.restore();
+}
+function drawPlayer(){
+ ctx.save();ctx.translate(playerX,405);
+ // Vista lateral 2D, solo mitad superior del personaje
+ if(selected==='gambit'){
+  ctx.fillStyle='#63351f';ctx.beginPath();ctx.moveTo(-42,5);ctx.lineTo(-35,-70);ctx.lineTo(-23,-91);ctx.lineTo(24,-91);ctx.lineTo(39,-67);ctx.lineTo(43,5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d83d79';ctx.fillRect(-17,-70,34,48);ctx.fillStyle='#246a9a';ctx.fillRect(-19,-84,38,17);
+  ctx.fillStyle='#e6b18a';ctx.beginPath();ctx.arc(0,-103,22,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9b3d1e';ctx.beginPath();ctx.moveTo(-24,-104);ctx.lineTo(-18,-130);ctx.lineTo(2,-139);ctx.lineTo(28,-122);ctx.lineTo(20,-105);ctx.lineTo(-8,-115);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f5eaff';ctx.save();ctx.translate(31,-55);ctx.rotate(-.4);ctx.fillRect(-5,-12,10,24);ctx.restore();
+ }else if(selected==='cyclops'){
+  ctx.fillStyle='#193450';ctx.fillRect(-42,-84,84,89);ctx.fillStyle='#e5a52d';ctx.fillRect(-43,-82,86,13);ctx.fillRect(-42,-5,84,12);ctx.fillStyle='#e9b23d';ctx.fillRect(-31,-99,62,16);
+  ctx.fillStyle='#e9b887';ctx.beginPath();ctx.arc(0,-112,23,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c78a3b';ctx.fillRect(-25,-132,50,12);ctx.fillStyle='#f3a52e';ctx.fillRect(-25,-122,50,8);
+  ctx.fillStyle='#f53b2e';ctx.fillRect(-24,-114,48,8);ctx.fillStyle='#fff';ctx.fillRect(-8,-114,16,3);
+ }else if(selected==='beast'){
+  // Bestia: pelaje azul, rostro simiesco y traje amarillo
+  ctx.fillStyle='#174f9a';ctx.beginPath();ctx.moveTo(-45,5);ctx.lineTo(-50,-58);ctx.lineTo(-32,-91);ctx.lineTo(28,-91);ctx.lineTo(48,-57);ctx.lineTo(45,5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e8bd35';ctx.fillRect(-42,-77,84,18);ctx.fillRect(-40,-10,80,13);
+  ctx.fillStyle='#246fc0';ctx.beginPath();ctx.arc(0,-111,29,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#173b70';ctx.beginPath();ctx.moveTo(-27,-125);ctx.lineTo(-42,-143);ctx.lineTo(-22,-140);ctx.lineTo(-10,-132);ctx.lineTo(10,-132);ctx.lineTo(23,-140);ctx.lineTo(42,-143);ctx.lineTo(27,-122);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e8c09b';ctx.beginPath();ctx.ellipse(0,-104,18,13,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#17202b';ctx.fillRect(-17,-117,10,5);ctx.fillRect(7,-117,10,5);
+  ctx.fillStyle='#fff';ctx.fillRect(-13,-116,4,3);ctx.fillRect(9,-116,4,3);
+  ctx.fillStyle='#246fc0';ctx.beginPath();ctx.arc(-31,-83,14,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(31,-83,14,0,Math.PI*2);ctx.fill();
+ }else if(selected==='magneto'){
+  // Magneto: casco rojo, traje granate y capa morada
+  ctx.fillStyle='#762b3b';ctx.beginPath();ctx.moveTo(-45,5);ctx.lineTo(-39,-76);ctx.lineTo(-25,-91);ctx.lineTo(25,-91);ctx.lineTo(39,-76);ctx.lineTo(45,5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#52204b';ctx.beginPath();ctx.moveTo(-34,-75);ctx.lineTo(-68,8);ctx.lineTo(-42,0);ctx.lineTo(0,-48);ctx.lineTo(42,0);ctx.lineTo(68,8);ctx.lineTo(34,-75);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#b8becb';ctx.beginPath();ctx.arc(0,-112,23,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9b253b';ctx.beginPath();ctx.moveTo(-27,-113);ctx.lineTo(-25,-139);ctx.lineTo(-13,-132);ctx.lineTo(0,-145);ctx.lineTo(13,-132);ctx.lineTo(25,-139);ctx.lineTo(27,-113);ctx.closePath();ctx.fill();ctx.fillStyle='#e5d8d5';ctx.fillRect(-18,-114,36,5);ctx.fillStyle='#26324a';ctx.fillRect(-42,-65,84,13);
+ }else{
+  // Wolverine: traje amarillo y azul, máscara con dos puntas y garras metálicas
+  ctx.fillStyle='#174c91';ctx.fillRect(-43,-82,86,88);
+  ctx.fillStyle='#f2bd24';ctx.fillRect(-43,-82,86,23);ctx.fillRect(-43,-8,86,14);
+  ctx.fillStyle='#f2bd24';ctx.beginPath();ctx.moveTo(-25,-119);ctx.lineTo(-37,-151);ctx.lineTo(-12,-135);ctx.lineTo(0,-142);ctx.lineTo(12,-135);ctx.lineTo(37,-151);ctx.lineTo(25,-119);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d6a27c';ctx.beginPath();ctx.arc(0,-112,22,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f2bd24';ctx.beginPath();ctx.moveTo(-25,-119);ctx.lineTo(-21,-140);ctx.lineTo(21,-140);ctx.lineTo(25,-119);ctx.lineTo(15,-105);ctx.lineTo(-15,-105);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#17202b';ctx.fillRect(-18,-116,36,7);ctx.fillStyle='#fff';ctx.fillRect(-12,-114,7,2);ctx.fillRect(5,-114,7,2);
+  ctx.fillStyle='#bfcbd5';ctx.strokeStyle='#5c6873';ctx.lineWidth=2;
+  for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(k*11+8,-35);ctx.lineTo(k*11+24,-65);ctx.lineTo(k*11+17,-28);ctx.closePath();ctx.fill();ctx.stroke();}
+ }
+ ctx.restore();
+}
+function drawShot(s){ctx.save();if(s.type==='beastSpecial'){ctx.strokeStyle='#65b8ff';ctx.lineWidth=9;ctx.shadowColor='#4ba8ff';ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(s.x,420,Math.max(10,(20-s.life)*8),Math.max(5,(20-s.life)*2),0,0,Math.PI*2);ctx.stroke();}else if(s.type==='beast'){ctx.translate(s.x,s.y);ctx.fillStyle='#e8bd35';ctx.shadowColor='#75baff';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();}else if(s.type==='wolverine'){ctx.translate(s.x,s.y);ctx.rotate(-.22);ctx.shadowColor='#e7efff';ctx.shadowBlur=13;ctx.fillStyle='#dce7ee';ctx.beginPath();ctx.moveTo(-13,15);ctx.lineTo(-8,-20);ctx.lineTo(-3,12);ctx.lineTo(0,-25);ctx.lineTo(4,12);ctx.lineTo(10,-18);ctx.lineTo(12,17);ctx.closePath();ctx.fill();ctx.strokeStyle='#667786';ctx.lineWidth=2;ctx.stroke();}else if(s.type==='magneto'){ctx.translate(s.x,s.y);ctx.shadowColor='#9beaff';ctx.shadowBlur=24;ctx.fillStyle='#a9d9e8';ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e9fbff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#3979a8';ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(18,10);ctx.moveTo(-18,10);ctx.lineTo(18,-10);ctx.stroke();}else if(s.type==='cyclops'){ctx.shadowColor='#ff1608';ctx.shadowBlur=28;ctx.fillStyle='#ed1717';ctx.fillRect(s.x-11,s.y-30,22,60);ctx.fillStyle='#ffb1a8';ctx.fillRect(s.x-3,s.y-30,6,60);}else{ctx.translate(s.x,s.y);ctx.rotate(-.5);ctx.fillStyle='#ff54a7';ctx.shadowColor='#ff4fbb';ctx.shadowBlur=15;ctx.fillRect(-7,-12,14,24);ctx.fillStyle='#fff1a5';ctx.fillRect(-4,-8,8,16);}ctx.restore();}
+function loop(){
+ if(!running)return;
+ if(keys.left)move(-5);if(keys.right)move(5);
+ drawBackground();
+ // Big green-armored Doom silhouette in the far back
+ ctx.fillStyle='#10261d';ctx.beginPath();ctx.moveTo(650,95);ctx.lineTo(700,35);ctx.lineTo(750,95);ctx.lineTo(770,300);ctx.lineTo(630,300);ctx.fill();ctx.fillStyle='#91a39b';ctx.fillRect(682,115,37,60);ctx.fillStyle='#2b4933';ctx.fillRect(675,177,52,100);
+ enemies.forEach(e=>{e.phase+=.04;e.fire--;if(e.boss){e.x+=Math.sin(e.phase*.7)*(e.witch?.9:1.7);e.y=(e.witch?190:155)+Math.sin(e.phase*.45)*18;if(e.fire<=0){if(e.witch){enemyShots.push({x:e.x,y:e.y+30,vx:(playerX-e.x)*.006,vy:3.7});}else{for(let k=-1;k<=1;k++)enemyShots.push({x:e.x+k*38,y:e.y+90,vx:k*1.5+(playerX-e.x)*.002,vy:4.1});}e.fire=e.witch?85:(round===15?58:48);}if(e.witch)drawWitch(e);else drawDoomBoss(e);}else{e.x+=Math.sin(e.phase)*.45;if(e.y<265)e.y+=e.speed*.55;if(e.y>=265)e.x+=Math.sign(playerX-e.x)*e.speed*.45;if(e.fire<=0){enemyShots.push({x:e.x,y:e.y+35,vx:(playerX-e.x)*.008,vy:3.3+round*.12});e.fire=75+Math.random()*55;}drawDoomBot(e);}});
+ shots.forEach(s=>{s.y+=s.vy;s.life--;drawShot(s);});
+ if(specialCooldown>0)specialCooldown--;
+ for(let s of shots){for(let e of enemies){if(!e.dead&&((s.type==='beastSpecial'&&Math.abs(s.x-e.x)<155)||(Math.abs(s.x-e.x)<(e.boss?100:42)&&Math.abs(s.y-e.y)<(e.boss?100:52)))){e.hp-=s.type==='beastSpecial'?2:1;if(s.type!=='beastSpecial')s.life=0;if(e.hp<=0)e.dead=true;}}}
+ shots=shots.filter(s=>s.life>0&&s.y>-20);enemies=enemies.filter(e=>!e.dead);
+ // Disparos verdes de los Doombots: bajan hacia Gambito/Cyclops
+ enemyShots.forEach(b=>{b.x+=b.vx;b.y+=b.vy;ctx.save();ctx.shadowColor='#8cff48';ctx.shadowBlur=15;ctx.fillStyle='#8cff48';ctx.beginPath();ctx.arc(b.x,b.y,8,0,Math.PI*2);ctx.fill();ctx.restore();if(Math.abs(b.x-playerX)<34&&b.y>300&&b.y<420){health-=8;b.y=600;$('health').style.width=Math.max(0,health/maxHealth*100)+'%';}});enemyShots=enemyShots.filter(b=>b.y<530);
+ drawPlayer();
+ $('left').textContent=enemies.length;
+ if(health<=0){running=false;$('message').textContent='¡Te alcanzaron! Intenta otra vez.';return;}
+ if(enemies.length===0){running=false;won=true;money+=100;updateMoney();$('message').textContent='¡NIVEL '+round+' COMPLETADO! +100 X-MONEY';$('nextLevelBtn').style.display='block';ctx.fillStyle='#fff';ctx.font='bold 38px system-ui';ctx.textAlign='center';ctx.fillText('¡NIVEL COMPLETADO!',400,250);ctx.textAlign='start';return;}
+ raf=requestAnimationFrame(loop);
+}
+updateMoney();
+</script></body></html>
